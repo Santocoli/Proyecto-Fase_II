@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafetín Central UCV</title>
+    <link rel="stylesheet" href="css/estilocool.css">
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div id="pantalla-autenticacion" class="pantalla-dividida">
+        <div class="mitad-imagenes">
+            <div class="capa-texto">
+                <h1>Cafetín Central UCV</h1>
+                <p>Facultad de Ciencias - Escuela de Computación</p>
+            </div>
+            <img src="fotos/fotito1.jpg" class="foto-slider activa">
+            <img src="fotos/fotito2.jpg" class="foto-slider">
+            <img src="fotos/fotito3.jpg" class="foto-slider">
+        </div>
+
+        <div class="mitad-login">
+            <div id="vista-login" class="tarjeta-limpia">
+                <h2>Bienvenido</h2>
+                <p>Ingresa tus credenciales</p>
+                <input type="text" id="usuarioLogin" placeholder="Usuario (Ej: ClienteUCV)">
+                <input type="password" id="claveLogin" placeholder="Contraseña">
+                <button onclick="iniciarSesion()">Iniciar Sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modulo-cliente" class="pantalla-completa" style="display: none;">
+        <div class="cabecera-modulo">
+            <h2 style="color: #ff8c00;">Panel de Cliente <span id="nombre-usuario-display" style="color: #555; font-size: 18px; font-weight: normal; margin-left: 10px;"></span></h2>
+            <div>
+                <button class="btn-tab" onclick="cambiarTabCliente('tab-catalogo')">Catálogo</button>
+                <button class="btn-tab" onclick="cambiarTabCliente('tab-historial')">Historial y Reseñas</button>
+                <button class="btn-tab" onclick="cambiarTabCliente('tab-reclamos')">Reclamos</button>
+                <button onclick="cerrarSesion()" style="width: auto; margin-left: 10px;">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div id="tab-catalogo" style="display: flex; gap: 20px;">
+            <div style="width: 70%;">
+                <div class="grid-catalogo" id="contenedor-productos"></div>
+            </div>
+
+            <div class="tarjeta-limpia" style="width: 30%;">
+                <h2 style="border-bottom: 2px solid #ffcc80; padding-bottom: 10px;">Tu Carrito</h2>
+                
+                <div id="paso-1-carrito">
+                    <p id="msj-vacio" style="color: #999; font-style: italic; margin-top: 15px;">Tu carrito está vacío.</p>
+                    <ul id="lista-carrito" style="list-style: none; padding: 0; text-align: left; margin: 15px 0;"></ul>
+                    
+                    <div style="text-align: left; margin-bottom: 15px;">
+                        <p style="font-weight: bold; margin-bottom: 5px;">Tipo de Entrega:</p>
+                        <label><input type="radio" name="entrega" value="Delivery" checked onchange="toggleDireccion()"> 🛵 Delivery</label><br>
+                        <label><input type="radio" name="entrega" value="Retiro en Cafetín" onchange="toggleDireccion()"> 🏬 Retiro en Cafetín</label>
+                        <input type="text" id="direccion-entrega" placeholder="¿Dónde entregamos?" style="margin-top: 10px; display: block;">
+                        <input type="text" id="telefono-entrega" placeholder="Tu número (Ej: 0414-1234567)" style="margin-top: 10px; display: block;">
+                    </div>
+                    
+                    <h3 style="margin-bottom: 15px;">Total: $<span id="total-carrito">0</span> <span style="font-size:14px; color:#777; font-weight:normal;">(<span id="cantidad-items">0</span> prod.)</span></h3>
+                    <button id="btn-iniciar-pago" onclick="mostrarOpcionesPago()">Proceder al Pago en Línea</button>
+                </div>
+
+                <div id="paso-2-pago" style="display: none; text-align: left;">
+                    <h3 style="margin-bottom: 10px; color: #ff8c00;">Monto a Pagar: $<span id="total-pago-confirmacion">0</span></h3>
+                    <button id="btn-canjear-puntos" style="background-color: #ffd700; color: #333; margin-bottom: 15px;" onclick="canjearPuntos()">🎁 ¿Usar 150 pts para $1 de descuento?</button>
+                    
+                    <p style="font-weight: bold; margin-bottom: 10px;">Sistema de Pago Externo:</p>
+                    <label style="display: block; margin-bottom: 5px;"><input type="radio" name="metodo-pago-cliente" value="Pago Móvil" checked> 📱 Pago Móvil</label>
+                    <label style="display: block; margin-bottom: 15px;"><input type="radio" name="metodo-pago-cliente" value="Tarjeta"> 💳 Tarjeta</label>
+                    
+                    <button style="background-color: #4CAF50;" onclick="confirmarPedidoEnLinea()">Confirmar y Procesar</button>
+                    <button class="btn-secundario" onclick="volverAlCarrito()">Volver</button>
+                </div>
+
+                <div style="margin-top: 20px; border-top: 2px solid #ffcc80; padding-top: 15px;">
+                    <p style="color: #ff8c00; font-weight: bold; font-size: 18px;">⭐ Puntos de Lealtad</p>
+                    <p style="font-size: 18px; font-weight: bold; color: #333;">Tienes <span id="puntos-display">0</span> puntos</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-historial" style="display: none;">
+            <div class="tarjeta-limpia" style="width: 100%; max-width: 600px; margin: 0 auto;">
+                <h3>Historial de Pedidos</h3>
+                <ul id="lista-historial-cliente" style="text-align: left; margin: 15px 0; line-height: 2; padding: 15px; background: #fffaf0; border-radius: 8px;"></ul>
+                <hr style="margin: 20px 0; border: 1px solid #ffcc80;">
+                <h3>🌟 Publicar Reseña</h3>
+                <select id="resena-estrellas" style="margin-top: 10px;">
+                    <option value="5">⭐⭐⭐⭐⭐ Excelente</option>
+                    <option value="4">⭐⭐⭐⭐ Muy Bueno</option>
+                    <option value="3">⭐⭐⭐ Regular</option>
+                    <option value="2">⭐⭐ Malo</option>
+                    <option value="1">⭐ Pésimo</option>
+                </select>
+                <textarea id="resena-texto" placeholder="Escribe tu opinión aquí..."></textarea>
+                <button onclick="simularResena()">Enviar Reseña Pública</button>
+            </div>
+        </div>
+
+        <div id="tab-reclamos" style="display: none;">
+            <div class="tarjeta-limpia" style="width: 100%; max-width: 600px; margin: 0 auto;">
+                <h3 style="color: #d32f2f;">⚠️ Realizar un Reclamo</h3>
+                <input type="text" id="reclamo-id" placeholder="Número de Recibo (Ej: #001)">
+                <textarea id="reclamo-desc" placeholder="Describe el problema detalladamente..."></textarea>
+                <button style="background-color: #d32f2f;" onclick="simularReclamo()">Enviar Reclamo Formal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modulo-caja" class="pantalla-completa" style="display: none;">
+        <div class="cabecera-modulo">
+            <h2 style="color: #ff8c00;">Punto de Venta - Caja Física</h2>
+            <button onclick="cerrarSesion()" style="width: auto;">Cerrar Sesión</button>
+        </div>
+        
+        <div style="display: flex; gap: 20px; align-items: flex-start;">
+            <div style="width: 60%;">
+                <h3 style="margin-bottom: 15px; color: #333;">Captura de Pedido (Presencial)</h3>
+                <div class="grid-catalogo" id="contenedor-caja-productos"></div>
+                
+                <div class="tarjeta-limpia" style="margin-top: 20px;">
+                    <h2 style="border-bottom: 2px solid #ffcc80; padding-bottom: 10px;">Ticket de Venta</h2>
+                    <ul id="lista-carrito-caja" style="list-style: none; padding: 0; text-align: left; margin: 15px 0; min-height: 80px;"></ul>
+                    <div style="text-align: left; margin-bottom: 15px;">
+                        <label><input type="radio" name="pago-caja" value="Efectivo" checked> 💵 Efectivo</label>
+                        <label style="margin-left:10px;"><input type="radio" name="pago-caja" value="Tarjeta"> 💳 Tarjeta</label>
+                        <label style="margin-left:10px;"><input type="radio" name="pago-caja" value="Pago Móvil"> 📱 Pago Móvil</label>
+                    </div>
+
+                    <div style="background-color: #fffaf0; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #ffcc80; text-align: left;">
+                        <h3 style="color:#ff8c00; margin-bottom: 10px;">Total a Cobrar: $<span id="total-carrito-caja">0</span></h3>
+                        <label style="font-weight: bold; font-size: 14px;">Efectivo recibido del cliente ($):</label>
+                        <input type="number" id="efectivo-recibido" placeholder="Ej: 20" oninput="calcularVuelto()" style="margin-top: 5px; margin-bottom: 5px;">
+                        <p style="font-size: 16px; font-weight: bold; color: #4CAF50;">Cambio a entregar: $<span id="vuelto-caja">0</span></p>
+                    </div>
+
+                    <button onclick="procesarCobroCaja()">Finalizar y Emitir Recibo</button>
+                </div>
+            </div>
+            
+            <div style="width: 40%; display: flex; flex-direction: column; gap: 20px;">
+                <div class="tarjeta-limpia">
+                    <h3 style="color: #4CAF50;">📋 Gestión de Pedidos</h3>
+                    <p style="font-size: 13px; margin-bottom: 10px;">Verifica pagos en línea y entrega pedidos listos.</p>
+                    <ul id="lista-pedidos-caja" style="text-align: left; margin: 15px 0; list-style:none;"></ul>
+                </div>
+                
+                <div class="tarjeta-limpia">
+                    <h3 style="color: #d32f2f;">🔍 Validar Recibo (Reclamos)</h3>
+                    <p style="font-size: 13px; margin-bottom: 10px;">Consulta recibos para procesar problemas.</p>
+                    <input type="text" id="buscador-recibo-caja" placeholder="Ej: #001">
+                    <button style="background-color: #d32f2f;" onclick="buscarReciboCaja()">Buscar Recibo</button>
+                    <p id="resultado-recibo-caja" style="font-size: 13px; font-weight: bold; margin-top: 10px;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modulo-cocina" class="pantalla-completa" style="display: none;">
+        <div class="cabecera-modulo">
+            <h2 style="color: #ff8c00;">👨‍🍳 Gestión de Órdenes (Cocina)</h2>
+            <button onclick="cerrarSesion()" style="width: auto;">Cerrar Sesión</button>
+        </div>
+        <div class="grid-catalogo" id="grid-cocina"></div>
+    </div>
+
+    <div id="modulo-reparto" class="pantalla-completa" style="display: none;">
+        <div class="cabecera-modulo">
+            <h2 style="color: #ff8c00;">🛵 Gestión de Entregas (Delivery)</h2>
+            <button onclick="cerrarSesion()" style="width: auto;">Cerrar Sesión</button>
+        </div>
+        <div class="grid-catalogo" id="grid-reparto"></div>
+    </div>
+
+    <div id="modulo-admin" class="pantalla-completa" style="display: none;">
+        <div class="cabecera-modulo">
+            <h2 style="color: #ff8c00;">Panel de Administración Central</h2>
+            <button onclick="cerrarSesion()" style="width: auto;">Cerrar Sesión</button>
+        </div>
+        
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: flex-start;">
+            <div class="tarjeta-limpia" style="width: 300px;">
+                <h3>⚙️ Configurar Lealtad</h3>
+                <input type="number" id="adminPuntosRequeridos" placeholder="Puntos para Descuento">
+                <input type="number" id="adminValorDescuento" placeholder="Valor del Descuento ($)">
+                <button onclick="configurarLealtad()">Actualizar Programa</button>
+            </div>
+            
+            <div class="tarjeta-limpia" style="width: 300px;">
+                <h3>➕ Agregar al Menú</h3>
+                <input type="text" id="adminNombreProd" placeholder="Nombre del Producto">
+                <input type="number" id="adminPrecioProd" placeholder="Precio ($)">
+                
+                <div style="text-align: left; margin: 15px 0;">
+                    <label style="font-size: 13px; font-weight: bold; color: #333;">Sube una foto:</label>
+                    <input type="file" id="adminImagenFile" accept="image/*" style="margin-bottom: 10px; font-size: 12px;">
+                    <p style="font-size: 11px; color: #777; margin-bottom: 5px;">O si prefieres, ingresa la URL (Rúbrica):</p>
+                    <input type="text" id="adminUrlProd" placeholder="Ej: imagenes/foto.jpg" style="margin: 0;">
+                </div>
+
+                <button onclick="simularAgregarMenu()">Añadir Producto</button>
+                <hr style="margin: 15px 0; border: 1px solid #ffcc80;">
+                <button style="background-color: #2196F3;" onclick="abrirEditorMenu()">✏️ Modificar o Eliminar</button>
+            </div>
+            
+            <div class="tarjeta-limpia" style="width: 300px;">
+                <h3>👥 Usuarios Registrados</h3>
+                <ul id="lista-usuarios-admin" style="text-align: left; font-size: 13px; color: #555; margin-top: 10px; background: #fffaf0; padding: 10px; border-radius: 8px; max-height: 150px; overflow-y: auto;"></ul>
+            </div>
+            
+            <div class="tarjeta-limpia" style="width: 300px;">
+                <h3>💰 Historial de Pagos</h3>
+                <ul id="lista-pagos-admin" style="text-align: left; margin-top: 15px; color: #555; list-style-type: square; padding-left: 20px; font-size: 14px; max-height: 150px; overflow-y: auto;"></ul>
+                <hr style="margin: 15px 0; border: 1px solid #ffcc80;">
+                <h3 style="color: #4CAF50; font-size: 20px;">Ingresos Totales: $<span id="total-ganancias-admin">0</span></h3>
+            </div>
+            
+            <div class="tarjeta-limpia" style="width: 300px;">
+                <h3>🌟 Moderar Reseñas</h3>
+                <ul id="lista-resenas-admin" style="text-align: left; font-size: 13px; color: #555; margin-top: 10px; background: #fffaf0; padding: 10px; border-radius: 8px; list-style:none;"></ul>
+            </div>
+            
+            <div class="tarjeta-limpia" style="width: 300px; border-color: #ffcccc;">
+                <h3 style="color: #d32f2f;">⚠️ Reclamos</h3>
+                <ul id="lista-reclamos-admin" style="text-align: left; font-size: 13px; color: #555; margin-top: 10px; background: #fff0f0; padding: 10px; border-radius: 8px; list-style:none;"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-editor-menu" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center;">
+        <div class="tarjeta-limpia" style="width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; background-color: white; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #ffcc80; padding-bottom: 10px;">
+                <h2 style="margin: 0; color: #ff8c00;">✏️ Editor de Menú</h2>
+                <button onclick="cerrarEditorMenu()" style="width: auto; padding: 5px 10px; margin: 0; background-color: #d32f2f; font-size: 16px;">✖</button>
+            </div>
+            <div id="lista-editor-menu" style="display: flex; flex-direction: column; gap: 10px; text-align: left;"></div>
+        </div>
+    </div>
+
+    <button onclick="toggleChatbot()" 
+            style="position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; font-size: 25px; background-color: #ff8c00; color: white; border: none; box-shadow: 0px 5px 15px rgba(0,0,0,0.3); z-index: 1000; cursor: pointer; transition: transform 0.2s;" 
+            title="Asistente Virtual">💬</button>
+
+    <div id="ventana-chatbot" style="display: none; position: fixed; bottom: 90px; right: 20px; width: 320px; height: 400px; background-color: white; border-radius: 10px; box-shadow: 0px 5px 20px rgba(0,0,0,0.3); z-index: 1001; flex-direction: column; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; animation: fadeInUp 0.3s ease-out;">
+        <div style="background-color: #ff8c00; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="margin: 0; font-size: 15px;">🤖 Asistente Cafetín UCV</h4>
+            <button onclick="toggleChatbot()" style="background: none; border: none; color: white; font-size: 16px; cursor: pointer; width: auto; margin: 0; padding: 0; box-shadow: none;">✖</button>
+        </div>
+        <div id="cuerpo-chat" style="padding: 15px; flex-grow: 1; overflow-y: auto; background-color: #fbfbfb; display: flex; flex-direction: column; gap: 10px;">
+            <div style="background-color: #e0e0e0; color: #333; padding: 10px; border-radius: 15px 15px 15px 0px; font-size: 13px; max-width: 85%; align-self: flex-start; animation: aparecerBurbuja 0.3s ease-out;">
+                ¡Hola! Soy tu asistente virtual 🐾. ¿En qué te puedo ayudar hoy?
+            </div>
+        </div>
+        <div style="padding: 10px; background-color: #fff; border-top: 1px solid #eee; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;">
+            <button class="btn-chat-opcion" onclick="hacerPregunta('¿A qué hora abren?', 'Abrimos a las 7:00 AM y cerramos a las 6:00 PM de lunes a viernes. ☕')">🕒 Horario</button>
+            <button class="btn-chat-opcion" onclick="hacerPregunta('¿Tienen Delivery?', '¡Sí! Entregamos en toda la Facultad. 🛵')">🛵 Delivery</button>
+            <button class="btn-chat-opcion" onclick="hacerPregunta('¿Cómo gano puntos?', 'Acumulas puntos al comprar para canjearlos por descuentos. ⭐')">🎁 Puntos</button>
+        </div>
+    </div>
+
+    <script src="java/ohno.js"></script>
+</body>
+</html>
